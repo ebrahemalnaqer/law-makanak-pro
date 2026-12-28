@@ -32,11 +32,11 @@ const missed = k => { const i = PLACEMENT.findIndex(q => q.cat === k), a = s.che
 const ROUTE = {
   idea: ['تعرف الناس عايزة فكرتك ولا لأ، قبل ما تصرف عليها', 'Know whether people want your idea before you spend on it'],
   pricing: ['تحط سعر صح وتعرف مكسبك الحقيقي', 'Set the right price and know your real profit'],
-  marketing: ['توصل للناس المناسبة من غير ما تحرق فلوس', 'Reach the right people without burning money'],
+  marketing: ['توصل للناس المناسبة من غير ما تضيع فلوس', 'Reach the right people without burning money'],
   sales: ['تعرف البيع بيقف فين وتصلحه', 'Find where sales get stuck and fix it'],
   money: ['تعرف فلوسك هتكفي لحد إمتى', 'Know how long your money will last'],
   team: ['تختار ناس صح وتسلمهم الشغل', 'Pick the right people and hand work over'],
-  partners: ['تتفق وتتفاوض من غير ما تتزنق', 'Make deals and negotiate without getting trapped']
+  partners: ['تتفق وتتفاوض من موقف قوي', 'Make deals and negotiate without getting trapped']
 };
 const order = () => { const all = Object.keys(ROUTE); return [...new Set([...(s.me.pain || []), ...(s.me.stage === 'idea' ? ['idea'] : []), ...all.filter(missed), ...all])]; };
 const fits = c => c.roles.includes(s.me.role) + c.stages.includes(s.me.stage) + c.fields.includes(s.me.field);
@@ -56,6 +56,11 @@ const path = k => TRACK[level()].flatMap(p => parts(k)[p]);
 const plan = () => order().flatMap(path);
 const lessonOf = id => { const m = /^([lp])-([a-z]+)-(\d)$/.exec(id); return m && (m[1] === 'p' ? PRO[m[2]] : COURSE[m[2]]?.lessons)?.[m[3]]; };
 const examOf = id => /^x-/.test(id) && COURSE[id.slice(2)]?.exam;
+// إجابات اتحفظت بكلام قديم قبل ما نعيد كتابته: نحولها للكلام الجديد عشان النتيجة ماتتغيرش (renamed.js).
+for (const id in s.les) { const l = lessonOf(id); if (l) s.les[id] = renamed(l, s.les[id]); }
+for (const id in s.ex) { const x = examOf(id); if (x && s.ex[id].ans) s.ex[id].ans = s.ex[id].ans.map((a, i) => x[i] ? renamed(x[i], a) : a); }
+if (s.check?.ans) s.check.ans = s.check.ans.map((a, i) => PLACEMENT[i] ? renamed(PLACEMENT[i], a) : a);
+for (const id in s.runs) { const c = byId(id); if (c) for (const p of ['cause', 'twist']) if (s.runs[id][p]) s.runs[id][p] = renamed(c[p], s.runs[id][p]); }
 const PASS = 6;
 const examName = k => L(`اختبار ${cat(k)}`, `${cat(k)} exam`);
 function item(id) {
@@ -110,7 +115,7 @@ function gain(id) {
   const k = item(id).k, l = path(k), n = doneIn(k), now = fresh === id; fresh = '';
   if (!l.includes(id)) return '';
   const left = l.filter(x => !itemDone(x) && !examOf(x)).length;
-  return `<div class="gain">${shop(k, { from: now && !passed(k) ? lift(k, n - 1) : lift(k) })}<div><b>${passed(k) ? L('نجحت في المجال ده', 'You passed this topic') : L('خطوة كمان خلصت', 'One more step done')}</b><p>${L(`خلصت ${n} من ${l.length} في ${cat(k)}.`, `You finished ${n} of ${l.length} in ${cat(k)}.`)} ${passed(k) ? '' : left ? L(`فاضل ${left} وتوصل للاختبار.`, `${left} to go before the exam.`) : L('فاضل الاختبار بس.', 'Only the exam is left.')}</p></div></div>`;
+  return `<div class="gain">${shop(k, { from: now && !passed(k) ? lift(k, n - 1) : lift(k) })}<div><b>${passed(k) ? L('نجحت في المجال ده', 'You passed this topic') : L('خلصت خطوة كمان', 'One more step done')}</b><p>${L(`خلصت ${n} من ${l.length} في ${cat(k)}.`, `You finished ${n} of ${l.length} in ${cat(k)}.`)} ${passed(k) ? '' : left ? L(`فاضل ${left} وتوصل للاختبار.`, `${left} to go before the exam.`) : L('فاضل الاختبار بس.', 'Only the exam is left.')}</p></div></div>`;
 }
 
 const proCount = Object.values(PRO).reduce((n, l) => n + l.length, 0);
@@ -125,13 +130,13 @@ function tryOut() {
   ${!o ? `<div class="stack tight two2">${shuffle(c.options.map((o, i) => i), c.id).map(i => `<button class="pick" data-try="${i}"><span>${tr(c.options[i].t)}</span></button>`).join('')}</div>`
     : `<div class="reveal" id="reveal" tabindex="-1"><p>${tried === c.did ? L('اخترت زيهم. دي', 'You chose the same. This is') : L('هم اختاروا حاجة تانية. دي', 'They chose something else. This is')}</p><strong class="co">${firm(c)}</strong><p>${L('اختاروا', 'They chose')}: <b>${tr(c.options[c.did].t)}</b></p><div class="fig"><strong><bdi${tr(c.big).includes('←') ? ' dir="rtl"' : ''}>${tr(c.big)}</bdi></strong><span>${tr(c.bigL)}</span></div>
       <div class="sol ${o.fit}"><p class="tags"><span>${L('اختيارك', 'Your choice')}</span><em>${L(...FIT[o.fit])}</em></p><p>${tr(o.n)}</p></div>
-      ${more ? `<button class="main" data-act="tryNext">${L('مشكلة كمان', 'Another one')}</button><button class="ghost" data-act="start">${L('ابدأ طريقي', 'Start my path')}</button>` : `<p>${L(`فاضل ${CASES.length - TRY.length} مشكلة زي دول.`, `There are ${CASES.length - TRY.length} more like these.`)}</p><button class="main" data-act="start">${L('ابدأ طريقي', 'Start my path')}</button>`}</div>`}</section>`;
+      ${more ? `<button class="main" data-act="tryNext">${L('مشكلة كمان', 'Another one')}</button><button class="ghost" data-act="start">${L('ابدأ طريقي', 'Start my path')}</button>` : `<p>${L(`فاضل ${CASES.length - TRY.length} مشكلة كمان بنفس الطريقة.`, `There are ${CASES.length - TRY.length} more like these.`)}</p><button class="main" data-act="start">${L('ابدأ طريقي', 'Start my path')}</button>`}</div>`}</section>`;
 }
 // رسالة جاهزة يبعتها الشخص لحد. اللينك بيفتح نفس المشكلة على طول، ومفيش فيها أي بيانات عنه غير اللي مكتوب.
 // لينك جوجل العادي بيقف عند اللي مسجل بأكتر من حساب جوجل، و /a/~/ بتحلها. على أي استضافة تانية بنستخدم عنوان الصفحة نفسها.
 const siteUrl = () => G ? SHEET_URL.replace('/macros/', '/a/~/macros/') : location.origin + location.pathname;
 const linkTo = id => siteUrl() + '?' + (id ? `case=${id}&` : '') + `lang=${L('ar', 'en')}`;
-const tell = (text, id) => `<div class="card tell"><b>${id ? L('حد تعرفه هيختار إيه؟', 'What would someone you know choose?') : L('وري نتيجتك لحد', 'Show someone your result')}</b><p id="msg">${text}</p><div class="two"><button data-copy="${linkTo(id)}">${L('انسخ الرسالة باللينك', 'Copy the message and link')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(linkTo(id))}">${L('شارك على لينكد إن', 'Share on LinkedIn')}</a></div><p id="copied" class="ok" role="status"></p></div>`;
+const tell = (text, id) => `<div class="card tell"><b>${id ? L('حد تعرفه هيختار إيه؟', 'What would someone you know choose?') : L('شارك نتيجتك مع حد', 'Show someone your result')}</b><p id="msg">${text}</p><div class="two"><button data-copy="${linkTo(id)}">${L('انسخ الرسالة باللينك', 'Copy the message and link')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(linkTo(id))}">${L('شارك على لينكد إن', 'Share on LinkedIn')}</a></div><p id="copied" class="ok" role="status"></p></div>`;
 const list7 = (ks, row) => `<ol class="road">${ks.map((k, i) => `<li style="--c:${COLOR[k]}"><i class="num">${i + 1}</i>${row(k, i)}</li>`).join('')}<li class="end"><i class="num">${icon('tick')}</i>${s.ready ? '<a href="#report">' : '<div>'}<b>${L('آخر الطريق: تقريرك', 'End of the road: your report')}</b><small>${L('مستواك، ونقط قوتك، واللي محتاج تقويه', 'Your level, your strengths and what to work on')}</small>${s.ready ? '</a>' : '</div>'}</li></ol>`;
 // أول صفحة، وهي نفسها صفحة "الشرح" للي بدأ.
 function welcome() {
@@ -139,15 +144,15 @@ function welcome() {
   const does = [
     [L('اتعلم', 'Learn'), L('درس قصير بمثال، حوالي دقيقتين.', 'A short lesson with an example, about two minutes.')],
     [L('حل', 'Solve'), L('مشكلة حصلت لشركة بجد. تختار حل، وبعدها تعرف الشركة مين وعملت إيه وحصل إيه.', 'A problem a real company had. You choose, then find out who it was, what they did and what happened.')],
-    [L('اختبر نفسك', 'Test yourself'), L('8 أسئلة في آخر كل مجال. لو ماظبطش، تعيده.', '8 questions at the end of each topic. You can retake it.')],
-    [L('شوف تقريرك', 'See your report'), L('إنت قوي في إيه، ومحتاج تقوي إيه. وتقدر تحفظه.', 'What you are good at and what to work on. You can save it.')]
+    [L('اختبر نفسك', 'Test yourself'), L('8 أسئلة في آخر كل مجال. لو مانجحتش، تقدر تعيده.', '8 questions at the end of each topic. You can retake it.')],
+    [L('شوف تقريرك', 'See your report'), L('هتعرف إنت قوي في إيه ومحتاج تتعلم إيه أكتر. وتقدر تحفظ التقرير.', 'What you are good at and what to work on. You can save it.')]
   ];
   return `${s.ready ? backTop() : ''}<section class="scene hero"><div class="say"><h1 tabindex="-1">${L('اتعلم تحل مشاكل البيزنس', 'Learn to solve business problems')}</h1><p>${L('تدريب عملي مجاني. بتحط نفسك مكان شركات حقيقية، وتاخد القرار بنفسك، وبعدها تعرف اللي حصل بجد.', 'Free, hands-on practice. You step into the place of real companies, make the decision, then find out what really happened.')}</p><div class="two">${cta}<a class="btn" href="#ask">${L('عندي مشكلة دلوقتي', 'I have a problem now')}</a></div><p class="facts">${L('مجاني كله، ومن غير تسجيل. 5 دقايق في اليوم تكفي.', 'All free, no sign-up. 5 minutes a day is enough.')}</p></div></section>
-  <section class="three about"><div><h2>${L('الهدف إيه؟', 'What is the goal?')}</h2><p>${L('إن حل المشاكل (Problem Solving) يبقى مهارة عندك. تقابل مشكلة في شغلك، فتعرف تفهم سببها وتختار حل مناسب.', 'To make problem solving a skill you own, so when your business has a problem you can find its cause and choose a sensible solution.')}</p></div>
-  <div><h2>${L('ده لمين؟', 'Who is it for?')}</h2><p>${L('للإنتربرينور اللي عنده فكرة، والبيزنس ديفلوبر، والبيزنس أونر. مش محتاج خبرة قبل كده.', 'Entrepreneurs with an idea, business developers and business owners. No experience needed.')}</p></div>
-  <div><h2>${L('هتستفيد إيه؟', 'What do you get?')}</h2><p>${L('هتتعلم من غلطات ونجاحات غيرك قبل ما تدفع تمنها، وهتخرج من كل مشكلة بفكرة تجربها في شغلك.', "You learn from others' mistakes and wins before paying for them yourself, and leave each problem with an idea to try.")}</p></div></section>
+  <section class="three about"><div><h2>${L('الهدف إيه؟', 'What is the goal?')}</h2><p>${L('إنك تتعلم حل المشاكل (Problem Solving). لما تقابلك مشكلة في شغلك، تعرف تفهم سببها وتختار حل مناسب.', 'To make problem solving a skill you own, so when your business has a problem you can find its cause and choose a sensible solution.')}</p></div>
+  <div><h2>${L('ده لمين؟', 'Who is it for?')}</h2><p>${L('لأي حد عنده فكرة مشروع، أو بيشتغل في تطوير الأعمال (Business Development)، أو عنده شركة وبيديرها. مش محتاج خبرة قبل كده.', 'Entrepreneurs with an idea, business developers and business owners. No experience needed.')}</p></div>
+  <div><h2>${L('هتستفيد إيه؟', 'What do you get?')}</h2><p>${L('هتتعلم من تجارب شركات تانية قبل ما تقع في نفس الغلطات. وبعد كل مشكلة هيبقى عندك فكرة تجربها في شغلك.', "You learn from others' mistakes and wins before paying for them yourself, and leave each problem with an idea to try.")}</p></div></section>
   <section class="part"><h2 class="cap">${L('هتعمل إيه؟', 'What will you do?')}</h2><p class="mute">${L('نفس الـ3 خطوات في كل مجال، وفي الآخر تقرير.', 'The same three steps in every topic, then a report.')}</p><ol class="does">${does.map(([t, d], i) => `<li><i class="num">${i + 1}</i><b>${t}</b><span>${d}</span></li>`).join('')}</ol></section>
-  <section class="part"><h2 class="cap">${L('هتمشي منين لفين؟', 'Where do you start and end?')}</h2><p class="mute">${L('7 مجالات بالترتيب، من الفكرة لحد الشركاء. الموقع بيقولك الخطوة الجاية كل مرة، ولو عايز مجال معين افتحه على طول.', '7 topics in order, from the idea to partners. The site always shows your next step, and you can open any topic directly.')}</p>
+  <section class="part"><h2 class="cap">${L('هتبدأ منين وتوصل لفين؟', 'Where do you start and end?')}</h2><p class="mute">${L('7 مجالات بالترتيب، من الفكرة لحد الشركاء. الموقع بيوضح لك الخطوة الجاية كل مرة، ولو عايز مجال معين افتحه على طول.', '7 topics in order, from the idea to partners. The site always shows your next step, and you can open any topic directly.')}</p>
   ${list7(Object.keys(ROUTE), k => `<a href="#topic-${k}"><b>${cat(k)}</b><small>${L(...ROUTE[k])}</small></a>`)}
   <p class="mute">${L(`كل اللي هنا: ${lessonCount} درس، و${CASES.length} مشكلة حقيقية، و${proCount} تحدي بأرقام، و7 اختبارات. كل اللي تعمله بيتحفظ على جهازك، فتقدر تقفل وترجع تكمل.`, `Everything here: ${lessonCount} lessons, ${CASES.length} real problems, ${proCount} number challenges and 7 exams. Your progress is kept on your device, so you can leave and come back.`)}</p></section>
   ${s.ready ? '' : tryOut()}
@@ -188,7 +193,7 @@ function edges() {
   const low = l.filter(x => x.v < 1 && x.k !== top?.k).sort((a, b) => a.v - b.v || b.t - a.t || w(a.k) - w(b.k))[0];
   return [top?.k, low?.k];
 }
-const edgeCards = () => { const [a, b] = edges(); return `<div class="two edge"><div class="card"><span class="mute">${L('نقطة قوتك', 'Your strength')}</span><b>${a ? cat(a) : L('لسه هتبان', 'Not clear yet')}</b></div><div class="card"><span class="mute">${L('محتاج تقوي', 'To strengthen')}</span><b>${b ? `<a href="#topic-${b}">${cat(b)}</a>` : L('مفيش حاجة واضحة لسه', 'Nothing clear yet')}</b></div></div>`; };
+const edgeCards = () => { const [a, b] = edges(); return `<div class="two edge"><div class="card"><span class="mute">${L('نقطة قوتك', 'Your strength')}</span><b>${a ? cat(a) : L('لسه مش واضحة', 'Not clear yet')}</b></div><div class="card"><span class="mute">${L('محتاج تقوي', 'To strengthen')}</span><b>${b ? `<a href="#topic-${b}">${cat(b)}</a>` : L('مفيش حاجة واضحة لسه', 'Nothing clear yet')}</b></div></div>`; };
 const steps = () => `<ol class="lvl" aria-label="${L('مستواك', 'Your level')}">${LEVEL_KEYS.map(k => `<li${k === level() ? ' aria-current="step"' : ''}>${lv(k)}</li>`).join('')}</ol>`;
 
 function levelPage() {
@@ -278,11 +283,11 @@ function lesson(id) {
 function exam(id) {
   const qs = examOf(id), k = id.slice(2), r = s.ex[id] ||= { i: 0, ans: [] }, name = examName(k);
   const top = x => `<div class="top"><a class="ghost" href="#topic-${k}">${L('خروج', 'Exit')}</a><span>${x}</span></div>`;
-  if (r.i < qs.length) return `${top(`${L('سؤال', 'Question')} ${of(r.i + 1, qs.length)}`)}${segs(r.i + 1, qs.length)}<section class="stack one"><h1 tabindex="-1" class="small">${name}</h1>${r.i ? '' : `<p class="mute">${L('الاختبار من غير تلميح. لو ماظبطش، تقدر تعيده.', 'No hints in the exam. You can retake it any time.')}</p>`}${quiz(qs[r.i], id + r.i, r.ans[r.i], 'exam')}</section>
+  if (r.i < qs.length) return `${top(`${L('سؤال', 'Question')} ${of(r.i + 1, qs.length)}`)}${segs(r.i + 1, qs.length)}<section class="stack one"><h1 tabindex="-1" class="small">${name}</h1>${r.i ? '' : `<p class="mute">${L('الاختبار من غير تلميح. لو مانجحتش، تقدر تعيده.', 'No hints in the exam. You can retake it any time.')}</p>`}${quiz(qs[r.i], id + r.i, r.ans[r.i], 'exam')}</section>
     <div class="foot">${backBtn(r.i ? 'exBack' : 'goBack')}<button class="main" data-act="exNext" ${r.ans[r.i] ? '' : 'disabled'}>${r.i === qs.length - 1 ? L('شوف نتيجتك', 'See your result') : L('كمل', 'Continue')}</button></div>`;
   const n = qs.filter((q, i) => r.ans[i] === q.right).length, nx = next(id), miss = qs.filter((q, i) => r.ans[i] !== q.right);
   return `${top(name)}<section class="stack one"><h1 tabindex="-1">${n >= PASS ? L(`نجحت في ${cat(k)}`, `You passed ${cat(k)}`) : L('محتاج مراجعة صغيرة', 'A little review needed')}</h1><div class="prize">${shop(k, { from: fresh === id && passed(k) ? 80 : lift(k) })}</div><div class="fig"><strong>${of(n, qs.length)}</strong><span>${L('النجاح من', 'Pass mark:')} ${PASS}</span></div>
-    ${miss.length ? `<h2>${L('راجع دول', 'Review these')}</h2>${miss.map(q => `<div class="card"><b>${tr(q.q)}</b><p class="ok">${tr(q.right)}</p><p>${tr(q.why)}</p></div>`).join('')}` : `<p>${L('كل الإجابات صح.', 'All answers are correct.')}</p>`}
+    ${miss.length ? `<h2>${L('راجع الأسئلة دي', 'Review these')}</h2>${miss.map(q => `<div class="card"><b>${tr(q.q)}</b><p class="ok">${tr(q.right)}</p><p>${tr(q.why)}</p></div>`).join('')}` : `<p>${L('كل الإجابات صح.', 'All answers are correct.')}</p>`}
     ${n >= PASS ? tell(L(`نجحت في ${name}: ${of(n, qs.length)}. جرب إنت كمان.`, `I passed the ${name}: ${of(n, qs.length)}. Try it yourself.`)) : ''}
     <a class="btn" href="#report">${L('شوف تقريرك لحد دلوقتي', 'See your report so far')}</a><button data-act="exAgain">${L('عيد الاختبار', 'Retake the exam')}</button></section><div class="foot">${goNext(nx)}</div>`;
 }
@@ -290,7 +295,7 @@ function exam(id) {
 const EX = [['المبيعات نزلت', 'Sales dropped'], ['الفلوس هتخلص', 'Money is running out'], ['عايز أرفع السعر', 'I want to raise my price'], ['الموظفين بيمشوا', 'Employees keep leaving'], ['المورد اتأخر', 'My supplier is late'], ['العملاء مابيرجعوش', 'Customers don\'t return']];
 // اللي لسه ماعملش خطة بيرجع للصفحة الأولى، لأن القايمة مش ظاهرة له.
 function ask() {
-  return `${backTop()}<section class="stack"><div><h1 tabindex="-1">${L('عندك مشكلة دلوقتي؟', 'Got a problem right now?')}</h1><p class="mute">${L('اكتبها في كام كلمة، وهنجيبلك أقرب حالات حصلت لشركات.', "Write it in a few words and we'll find the closest real company cases.")}</p></div>
+  return `${backTop()}<section class="stack"><div><h1 tabindex="-1">${L('عندك مشكلة دلوقتي؟', 'Got a problem right now?')}</h1><p class="mute">${L('اكتبها في كام كلمة، وهنعرض لك أقرب حالات حصلت لشركات.', "Write it in a few words and we'll find the closest real company cases.")}</p></div>
   <input id="q" type="search" aria-label="${L('مشكلتك', 'Your problem')}" autocomplete="off" placeholder="${L('مثلاً: المبيعات نزلت', 'For example: sales dropped')}" value="${esc(s.q || '')}">
   <div id="hits" aria-live="polite">${hits()}</div>${SHEET_URL ? `<p class="mute">${L('مشكلتك مش موجودة؟', 'Your problem isn\'t here?')} <a href="#suggest">${L('اقترحها علينا', 'Suggest it to us')}</a></p>` : ''}</section>`;
 }
@@ -357,7 +362,7 @@ async function reportImage() {
   const paint = () => {
     y = 0; box(0, W, 330, '#0b6573', 0); text(L('لو مكانك: مشاكل بيزنس حقيقية', 'Your Call: real business problems'), M, 48, 30, '#fff'); text(L('تقريرك في حل المشاكل', 'Your problem solving report'), M, 102, 68, '#fff', { f: T }); text([d.name && `\u2068${d.name}\u2069`, d.date].filter(Boolean).join(L('، ', ', ')), M, 226, 34, '#fff', { b: 600 });
     y = 370; box(M, W - 2 * M, 250, '#ffc93c', 30); text(L('مستواك', 'Your level'), W / 2, y + 16, 30, '#231a00', { at: 'center' }); text(d.level, W / 2, y + 64, 84, '#231a00', { f: T, at: 'center' }); text(state(d), W / 2, y + 186, 30, '#231a00', { at: 'center' }); y += 250;
-    y += 24; const half = (W - 2 * M - 24) / 2; [[L('نقطة قوتك', 'Your strength'), d.up ? cat(d.up) : L('لسه هتبان', 'Not clear yet')], [L('محتاج تقوي', 'To strengthen'), d.low ? cat(d.low) : L('مفيش حاجة واضحة لسه', 'Nothing clear yet')]].forEach(([a, b], i) => { const x = M + i * (half + 24); box(x, half, 130, '#f1f3f5'); text(a, x + 28, y + 14, 27, '#545e6f'); text(b, x + 28, y + 58, 34, '#1a1f2b', { b: 600, w: half - 40 }); }); y += 130;
+    y += 24; const half = (W - 2 * M - 24) / 2; [[L('نقطة قوتك', 'Your strength'), d.up ? cat(d.up) : L('لسه مش واضحة', 'Not clear yet')], [L('محتاج تقوي', 'To strengthen'), d.low ? cat(d.low) : L('مفيش حاجة واضحة لسه', 'Nothing clear yet')]].forEach(([a, b], i) => { const x = M + i * (half + 24); box(x, half, 130, '#f1f3f5'); text(a, x + 28, y + 14, 27, '#545e6f'); text(b, x + 28, y + 58, 34, '#1a1f2b', { b: 600, w: half - 40 }); }); y += 130;
     head(L('خلصت إيه؟', 'What you finished')); cells(d.stats.map(([n, t]) => [n, t, '#f1f3f5', '#0b6573']));
     if (d.fits) { head(L('قراراتك في المشاكل', 'Your decisions')); cells(d.fits.map(([f, n, t]) => [n, t, { good: '#dff5e7', dep: '#f1f3f5', bad: '#fde8e4' }[f], { good: '#0c6a3a', dep: '#1a1f2b', bad: '#a3271b' }[f]])); }
     head(L('نتيجتك في كل مجال', 'Your result by topic'));
@@ -375,7 +380,7 @@ async function saveImage() {
     const blob = await reportImage(); if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = shotUrl; a.download = 'my-problem-solving-report.png'; document.body.append(a); a.click(); a.remove();
     if (!$('shot')) return;
-    $('shot').innerHTML = `<img src="${shotUrl}" alt="${L('صورة التقرير', 'Report image')}">`; say(L('الصورة جاهزة. لو مانزلتش لوحدها، دوس على الصورة اللي تحت دوسة طويلة واحفظها.', "The image is ready. If it didn't download, press and hold the image below to save it."));
+    $('shot').innerHTML = `<img src="${shotUrl}" alt="${L('صورة التقرير', 'Report image')}">`; say(L('الصورة جاهزة. لو مانزلتش لوحدها، اضغط ضغطة طويلة على الصورة اللي تحت واحفظها.', "The image is ready. If it didn't download, press and hold the image below to save it."));
   } catch { say(L('الصورة ماتعملتش. جرب زرار الطباعة.', "The image couldn't be made. Try the print button.")); }
 }
 
@@ -395,7 +400,7 @@ function notesPage() {
   <div class="stack tight"><div class="two"><a class="btn main" target="_blank" rel="noopener" href="https://wa.me/?text=${cut}">${L('ابعتها على واتساب', 'Send on WhatsApp')}</a><a class="btn" target="_blank" rel="noopener" href="mailto:?subject=${subject}&body=${cut}">${L('ابعتها بالإيميل', 'Send by email')}</a><button data-act="copyNotes">${L('انسخها كلها', 'Copy it all')}</button></div><p id="copied" class="ok" role="status"></p>
   <p class="mute small">${long ? L('الكلام طويل، فالواتساب والإيميل هياخدوا أوله بس. لو عايزه كله، انسخه.', 'This is long, so WhatsApp and email take only the first part. Copy it to get everything.') : ''} ${L('إنت اللي بتختار تبعتها لمين. الموقع مابيشوفهاش.', 'You choose who gets it. The site does not see it.')}</p></div>
   ${i.length ? `<h2>${L('أفكارك لشغلك', 'Your ideas for your business')}</h2>${i.map(c => `<div class="card"><b>${tr(c.title)}</b><p class="note">${esc(s.runs[c.id].apply)}</p></div>`).join('')}` : ''}
-  ${l.length ? `<h2>${L('الدروس اللي خرجت بيها', 'The lessons you took away')}</h2><ul class="rows">${l.map(c => `<li><div>${icon(c.cat)}<span><b>${tr(c.lesson)}</b><small>${tr(c.title)}</small></span></div></li>`).join('')}</ul>` : ''}</section>`;
+  ${l.length ? `<h2>${L('الدروس اللي اتعلمتها', 'The lessons you took away')}</h2><ul class="rows">${l.map(c => `<li><div>${icon(c.cat)}<span><b>${tr(c.lesson)}</b><small>${tr(c.title)}</small></span></div></li>`).join('')}</ul>` : ''}</section>`;
 }
 
 /* ---------- اقترح مشكلة: بتتبعت لوحدها من غير اسم ---------- */
@@ -447,7 +452,7 @@ const recap = c => `<details class="recap"><summary>${L('ارجع للمشكلة
 const BODY = [
   (c, r) => `<div class="split"><div class="stack"><p class="kick">${r.done || r.peek ? cat(c.cat) : L('شركة حقيقية. هتعرف هي مين بعد ما تقرر', "A real company. You'll find out who after you decide")}</p><h1 tabindex="-1">${tr(c.title)}</h1><p class="story">${tr(c.setup)}</p></div><div class="stack">${quiz(c.cause, c.id + 'cause', r.cause, 'cause')}</div></div>`,
   (c, r) => `<div class="split"><div class="stack"><h1 tabindex="-1" id="qq">${tr(c.ask)}</h1>${recap(c)}</div><div class="stack"><div class="stack tight" role="group" aria-labelledby="qq">${shuffle(c.options.map((o, i) => i), c.id).map(i => `<button class="pick" data-pick="${i}" aria-pressed="${r.pick === i}"><span>${tr(c.options[i].t)}</span></button>`).join('')}</div>${r.pick == null ? hintBox(c.id + '.p', PICK_HINT[c.cat]) : ''}
-    <div><label for="note">${L('ليه؟ (اختياري)', 'Why? (optional)')}</label><textarea id="note" placeholder="${L('اكتب سببك أو حل تاني في دماغك', 'Write your reason or another solution')}">${esc(r.note || '')}</textarea></div></div></div>`,
+    <div><label for="note">${L('ليه؟ (اختياري)', 'Why? (optional)')}</label><textarea id="note" placeholder="${L('اكتب السبب، أو حل تاني بتفكر فيه', 'Write your reason or another solution')}">${esc(r.note || '')}</textarea></div></div></div>`,
   (c, r) => `<div class="split"><div class="stack"><p class="kick">${r.pick != null && r.pick === c.did ? L('فكرت زيهم. الشركة دي هي', 'You thought like them. The company is') : L('الشركة دي هي', 'The company is')}</p><h1 tabindex="-1" class="co">${firm(c)}</h1><p class="mute">${tr(c.year)}</p><div class="card"><b>${L('الشركة اختارت', 'The company chose')}</b><p>${tr(c.options[c.did].t)}</p>${r.pick != null ? `<b>${L('إنت اخترت', 'You chose')}</b><p>${r.pick === c.did ? L('نفس الاختيار', 'The same option') : tr(c.options[r.pick].t)}</p>` : ''}</div><div class="fig"><strong><bdi${tr(c.big).includes('←') ? ' dir="rtl"' : ''}>${tr(c.big)}</bdi></strong><span>${tr(c.bigL)}</span></div></div><div class="stack"><p class="story">${tr(c.story)}</p><p class="story">${tr(c.result)}</p></div></div>`,
   (c, r) => `<div><h1 tabindex="-1">${L(...STEPS[3])}</h1><p class="mute">${L('اللي الشركة عملته مش دايماً الصح. ده تحليلنا، مش كلام المصدر.', "What the company did isn't always right. This is our analysis, not the source's.")}</p></div><div class="grid">${c.options.map((o, i) => `<div class="card sol ${o.fit}"><div class="tags"><em>${L(...FIT[o.fit])}</em>${i === c.did ? `<i>${L('الشركة', 'Company')}</i>` : ''}${i === r.pick ? `<i>${L('إنت', 'You')}</i>` : ''}</div><b>${tr(o.t)}</b><p>${tr(o.n)}</p></div>`).join('')}</div>`,
   (c, r) => `<p class="mute">${L('نفس الموقف بظروف مختلفة', 'The same situation, different conditions')}</p><h1 tabindex="-1">${L(...STEPS[4])}</h1>${recap(c)}${quiz(c.twist, c.id + 'twist', r.twist, 'twist')}`,
