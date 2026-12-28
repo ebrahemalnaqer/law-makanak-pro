@@ -12,6 +12,7 @@ const html = full.replace(/<meta name="(viewport|description)"[^>]*>\n/g, '').re
 const packed = zlib.gzipSync(html, { level: 9 }).toString('base64');
 fs.mkdirSync(path.join(__dirname, 'out/hosting'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'out/hosting/index.html'), full);
+fs.copyFileSync(path.join(root, 'cover.png'), path.join(__dirname, 'out/hosting/cover.png'));
 fs.writeFileSync(path.join(__dirname, 'out/site.html'), html);
 fs.writeFileSync(path.join(__dirname, 'out/site.csv'), packed.match(/.{1,40000}/g).map(x => `z:${x}`).join('\n') + '\n');
 console.log(`${html.length} حرف، ${packed.length} بعد الضغط`);

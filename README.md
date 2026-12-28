@@ -2,7 +2,7 @@
 
 **Free, hands-on practice in solving business problems.** You step into the place of a real company, make the decision yourself, then find out who it was and what happened.
 
-**[Open the live site](https://script.google.com/a/~/macros/s/AKfycbyxd-gfChrLNOuqyppYD3nlFEqApn0EaDHOjGroRZFD4jAvDIPbKfOp_41r05XIh9iuNQ/exec?lang=en)** · [النسخة العربية من الشرح](README.ar.md)
+**[Open the live site](https://law-makanak.pages.dev/?lang=en)** · [النسخة العربية من الشرح](README.ar.md)
 
 ![First page of the site](screenshots/welcome-en.png)
 
@@ -49,9 +49,9 @@ The report, with sample data:
 
 Download the project and open `index.html` in a browser. There is nothing to install.
 
-It is plain HTML, CSS and JavaScript. Progress is saved on the visitor's own device. The live site runs on Google Apps Script.
+It is plain HTML, CSS and JavaScript. Progress is saved on the visitor's own device. The live site is on Cloudflare Pages, and can also run on Google Apps Script.
 
-This copy sends no data anywhere. To save consenting visitors' answers in your own Google Sheet, follow the steps in [README.ar.md](README.ar.md) and put your own link in `SHEET_URL` in `sync.js`.
+The code in this repository sends no data anywhere. To save consenting visitors' answers in your own Google Sheet, follow the steps in [README.ar.md](README.ar.md) and put your own link in `SHEET_URL` in `sync.js`.
 
 ## Good to know
 

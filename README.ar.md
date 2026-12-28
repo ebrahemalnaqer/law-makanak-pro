@@ -4,7 +4,7 @@
 
 **تدريب عملي مجاني على حل مشاكل البيزنس.** بتحط نفسك مكان شركة حقيقية، وتاخد القرار بنفسك، وبعدها تعرف مين الشركة وإيه اللي حصل.
 
-**[افتح الموقع](https://script.google.com/a/~/macros/s/AKfycbyxd-gfChrLNOuqyppYD3nlFEqApn0EaDHOjGroRZFD4jAvDIPbKfOp_41r05XIh9iuNQ/exec)** · [English](README.md)
+**[افتح الموقع](https://law-makanak.pages.dev/)** · [English](README.md)
 
 ![أول صفحة في الموقع](screenshots/welcome-ar.png)
 
@@ -40,7 +40,7 @@
 
 بعد أي تعديل في الموقع كرر خطوة 5 بس. لو عدلت `Code.gs`، اعمل نسخة جديدة لنفس الـ deployment عشان الرابط مايتغيرش. وانشر الرابط بـ `/a/~/` بعد `script.google.com`، لأن الرابط العادي ممكن مايفتحش عند اللي مسجل بأكتر من حساب جوجل.
 
-لأي استضافة عادية، ارفع `google-sheet/out/hosting/index.html` لوحده بعد خطوة البناء.
+لأي استضافة عادية، ارفع فولدر `google-sheet/out/hosting` بعد خطوة البناء. على Cloudflare Pages: أمر البناء `node google-sheet/build.js`، وفولدر النشر `google-sheet/out/hosting`، ورابط الشيت في متغير اسمه `SHEET_URL`.
 
 ## إضافة مشكلة أو درس
 
