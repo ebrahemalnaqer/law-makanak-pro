@@ -1,8 +1,10 @@
 // بيجمع الموقع كله في صفحة واحدة مضغوطة، ويقسمها على خلايا ورقة "ملف الموقع".
 // وبيعمل كمان out/hosting/index.html: صفحة واحدة تترفع زي ما هي على أي استضافة.
+// لو SHEET_URL متسجل في إعدادات الاستضافة، بيتحط مكان اللي في sync.js.
 // التشغيل: node google-sheet/build.js
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8')
+  .replace(/^const SHEET_URL = .*/m, l => process.env.SHEET_URL ? `const SHEET_URL = ${JSON.stringify(process.env.SHEET_URL)};` : l);
 const full = read('index.html').replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${read('style.css')}</style>`)
   .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>\n${read(f)}</script>`);
 // جوجل سكريبت بيرفض بعض وسوم meta، فبنشيلها من نسخته بس.
