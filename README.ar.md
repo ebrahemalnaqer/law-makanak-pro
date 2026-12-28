@@ -40,7 +40,7 @@
 
 بعد أي تعديل في الموقع كرر خطوة 5 بس. لو عدلت `Code.gs`، اعمل نسخة جديدة لنفس الـ deployment عشان الرابط مايتغيرش. وانشر الرابط بـ `/a/~/` بعد `script.google.com`، لأن الرابط العادي ممكن مايفتحش عند اللي مسجل بأكتر من حساب جوجل.
 
-لأي استضافة عادية، ارفع فولدر `google-sheet/out/hosting` بعد خطوة البناء. على Cloudflare Pages: أمر البناء `node google-sheet/build.js`، وفولدر النشر `google-sheet/out/hosting`، ورابط الشيت في متغير اسمه `SHEET_URL`.
+لأي استضافة عادية، ارفع فولدر `google-sheet/out/hosting` بعد خطوة البناء. على Cloudflare Pages: أمر البناء `node google-sheet/build.js`، وفولدر النشر `google-sheet/out/hosting`، ورابط الشيت في متغير اسمه `SHEET_URL`. خطوة البناء بتعمل كمان صفحة لوحدها لكل مشكلة ودرس، ومعاهم `sitemap.xml` و`robots.txt` عشان محركات البحث (`google-sheet/pages.js`). لو العنوان بتاعك مختلف غيّر `SITE` في أوله.
 
 ## إضافة مشكلة أو درس
 

@@ -496,7 +496,7 @@ function draw(top = true) {
   app.innerHTML = { welcome, intro, check, level: levelPage, home, ask, me, report, suggest, notes: notesPage, topic: () => topic(k), lesson: () => lesson(h), exam: () => exam(h), case: () => caseView(c) }[mode]();
   $('nav').hidden = ['case', 'lesson', 'exam', 'check'].includes(mode) || !s.ready; document.body.className = mode; const ck = k || (c || ls || ex ? item(h).k : ''); document.body.style.setProperty('--c', COLOR[ck] || COLOR.team);
   document.querySelectorAll('#nav a').forEach(a => a.hash.slice(1) === (mode === 'welcome' ? 'guide' : ['topic', 'level'].includes(mode) ? 'home' : ['report', 'notes'].includes(mode) ? 'me' : mode === 'suggest' ? 'ask' : mode) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.title = c || ls || ex ? item(h).title : L('لو مكانك', 'Your Call');
+  document.title = c || ls || ex ? item(h).title : L('لو مكانك | مشاكل بيزنس حقيقية وحلولها', 'Your Call | Real business problems and solutions');
   fresh = '';
   sync(() => s, save);
   if (top) { scrollTo(0, 0); app.querySelector('h1')?.focus({ preventScroll: true }); }
@@ -575,6 +575,7 @@ app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 
 function frame() {
   dress(s);
   document.querySelectorAll('[data-en]').forEach(e => { e.dataset.ar ??= e.textContent; e.textContent = L(e.dataset.ar, e.dataset.en); });
+  document.querySelector('footer a[href$="/library/"]').href = `https://law-makanak.pages.dev${L('', '/en')}/library/`;
   $('nav').setAttribute('aria-label', L('الأقسام', 'Sections'));
   const night = document.documentElement.dataset.theme === 'dark', name = night ? L('الوضع النهاري', 'Light mode') : L('الوضع الليلي', 'Dark mode');
   $('theme').innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[night ? 'sun' : 'moon']}</svg>`;
@@ -586,8 +587,8 @@ $('lang').addEventListener('click', () => setLang(isEn() ? 'ar' : 'en'));
 $('theme').addEventListener('click', () => { s.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); frame(); });
 dark.addEventListener('change', frame);
 // رابط آخره ?lang=en بيفتح إنجليزي لأول مرة، إلا لو الشخص اختار لغة قبل كده.
-// لينك آخره ?case=... بيفتح مشكلة معينة على طول.
-const asked = id => byId(id) ? id : '';
+// لينك آخره ?case=... بيفتح مشكلة أو درس معين على طول.
+const asked = id => id && (byId(id) || lessonOf(id)) ? id : '';
 const askLang = l => { if (!s.lang && (l === 'en' || l === 'ar')) { s.lang = l; frame(); } };
 frame();
 if (G) {

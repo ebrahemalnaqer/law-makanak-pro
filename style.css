@@ -16,6 +16,8 @@ nav a[aria-current]{background:var(--soft);color:var(--link)}
 .tools button{min-height:44px;min-width:44px;padding:6px 12px;border:0;background:none;color:var(--link)}.tools button:hover{background:var(--soft)}.tools .ic{width:24px;height:24px}
 .stack{display:grid;gap:22px}.tight{gap:12px}.mute{color:var(--mute)}
 .kick{color:var(--link);font-weight:600}
+/* الصفحات اللي جوجل بيقراها (pages.js) */
+.js .pre{display:none}.read main{padding-top:14px}.read h2{margin-top:12px}h3{margin:0;font-size:17px;color:var(--mute)}.read header nav{flex-wrap:wrap;justify-content:flex-end}.read .main{width:100%}
 /* الزراير */
 button,.btn,input,textarea{font:inherit;color:inherit}
 button,.btn{cursor:pointer;min-height:52px;padding:9px 22px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-weight:600;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
